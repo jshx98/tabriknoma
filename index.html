@@ -51,6 +51,7 @@
       100% { background-position: 220% center; }
     }
 
+    /* Big floating pure-white snowflake animation */
     @keyframes floatBob {
       0%, 100% {
         transform: translateY(0px) rotate(0deg) scale(1);
@@ -77,6 +78,7 @@
       transform: scale(0.95);
     }
 
+    /* Scene transitions */
     .scene {
       position: absolute;
       inset: 0;
@@ -115,6 +117,12 @@
     .scene.active .scene-stagger > *:nth-child(3) { opacity: 1; transform: translateY(0); transition-delay: 1.05s; }
     .scene.active .scene-stagger > *:nth-child(4) { opacity: 1; transform: translateY(0); transition-delay: 1.5s; }
 
+    /* Subtle replay snowflake on finale */
+    @keyframes gentleSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.08); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
     .mini-flake-replay {
       opacity: 0.7;
       transition: opacity 0.3s ease, transform 0.3s ease;
@@ -123,24 +131,37 @@
       opacity: 1;
       transform: scale(1.18) rotate(30deg);
     }
+
+    @keyframes softPulseText {
+      0%, 100% { opacity: 0.6; transform: translateY(0px); }
+      50% { opacity: 1; transform: translateY(-3px); }
+    }
+    .tap-hint {
+      animation: softPulseText 2.4s ease-in-out infinite;
+      text-shadow: 0 2px 16px rgba(255, 255, 255, 0.45);
+    }
   </style>
 </head>
 <body class="relative overflow-hidden">
 
+  <!-- Background Canvas: Stars, Falling Snowflakes, Flying Santa with Reindeer & Gifts, Fireworks -->
   <canvas id="fxCanvas" class="fixed inset-0 w-full h-full z-0 pointer-events-none"></canvas>
 
+  <!-- Soft Vignette -->
   <div class="fixed inset-0 z-0 pointer-events-none"
        style="background: radial-gradient(circle at center, transparent 48%, rgba(2, 6, 18, 0.58) 100%);"></div>
 
-  <!-- 1-SAHIFA: Faqat qalqib turuvchi katta oppoq qor parchasi -->
+  <!-- PAGE 1: Big pure-white floating snowflake with "Ustiga bosing" hint -->
   <div id="coverScreen"
-       class="fixed inset-0 z-30 flex items-center justify-center transition-all duration-1000">
+       class="fixed inset-0 z-30 flex flex-col items-center justify-center transition-all duration-1000">
     <button id="snowflakeBtn"
             type="button"
             aria-label="Tabrikni boshlash"
             class="floating-snowflake bg-transparent border-0 p-4 cursor-pointer focus:outline-none">
       <svg class="w-48 h-48 sm:w-64 sm:h-64 text-white" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <!-- 6 main crystalline arms rotated by 60 deg -->
         <g stroke-width="4.5">
+          <!-- Arm 1 (0 deg) -->
           <line x1="100" y1="100" x2="100" y2="14" />
           <polyline points="84,36 100,22 116,36" />
           <polyline points="78,58 100,40 122,58" />
@@ -182,15 +203,21 @@
           <polyline points="86,78 100,66 114,78" />
           <circle cx="100" cy="14" r="3.5" fill="#ffffff" stroke="none" />
         </g>
+        <!-- Delicate inner hexagonal crystal -->
         <polygon points="100,76 121,88 121,112 100,124 79,112 79,88"
                  stroke="#ffffff" stroke-width="3" fill="rgba(255,255,255,0.18)" />
         <circle cx="100" cy="100" r="7" fill="#ffffff" stroke="none" />
       </svg>
     </button>
+    <p id="tapHint" class="tap-hint mt-6 text-white/90 text-base sm:text-lg font-light tracking-[0.22em] uppercase cursor-pointer">
+      Ustiga bosing
+    </p>
   </div>
 
-  <!-- 2-SAHIFA: Video tarzidagi tabrik -->
+  <!-- PAGE 2: Pure, distraction-free video-style greeting stage -->
   <main id="videoStage" class="relative z-20 w-full h-full opacity-0 pointer-events-none transition-opacity duration-1000">
+
+    <!-- SCENE 1: Grand 2027 Reveal -->
     <section id="scene-0" class="scene">
       <div class="scene-stagger max-w-3xl mx-auto flex flex-col items-center">
         <span class="text-amber-300/90 text-xs sm:text-sm tracking-[0.35em] uppercase mb-3">
@@ -206,6 +233,7 @@
       </div>
     </section>
 
+    <!-- SCENE 2: Formal Greeting -->
     <section id="scene-1" class="scene">
       <div class="scene-stagger max-w-3xl mx-auto flex flex-col items-center px-2">
         <h2 class="font-display text-3xl sm:text-5xl font-bold gold-text leading-snug mb-6">
@@ -217,6 +245,7 @@
       </div>
     </section>
 
+    <!-- SCENE 3: Gratitude -->
     <section id="scene-2" class="scene">
       <div class="scene-stagger max-w-3xl mx-auto flex flex-col items-center px-2">
         <p class="font-display text-2xl sm:text-4xl text-amber-50 leading-relaxed drop-shadow-lg">
@@ -225,6 +254,7 @@
       </div>
     </section>
 
+    <!-- SCENE 4: Wishes -->
     <section id="scene-3" class="scene">
       <div class="scene-stagger max-w-3xl mx-auto flex flex-col items-center px-2">
         <p class="font-display text-2xl sm:text-4xl font-semibold gold-text leading-snug mb-6">
@@ -236,6 +266,7 @@
       </div>
     </section>
 
+    <!-- SCENE 5: Grand Finale -->
     <section id="scene-4" class="scene">
       <div class="scene-stagger max-w-3xl mx-auto flex flex-col items-center px-2">
         <span class="text-amber-300 text-sm tracking-[0.35em] uppercase mb-3">✦ 2027 ✦</span>
@@ -256,10 +287,14 @@
         </button>
       </div>
     </section>
+
   </main>
 
   <script>
     (() => {
+      // =========================================================
+      // 1. CANVAS ENGINE: Stars, Snowflakes, Flying Santa & Reindeer, Fireworks
+      // =========================================================
       const canvas = document.getElementById('fxCanvas');
       const ctx = canvas.getContext('2d');
       let width = window.innerWidth;
@@ -270,6 +305,7 @@
       const particles = [];
       const sleighSparkles = [];
 
+      // Santa & Reindeer sleigh flight state
       const sleigh = {
         x: -260,
         baseY: 140,
@@ -319,6 +355,7 @@
           });
         }
 
+        // Start Santa entering from left immediately so user sees him right away
         sleigh.x = -180;
         sleigh.waitTimer = 0;
       }
@@ -335,6 +372,7 @@
           ctx.beginPath();
           ctx.moveTo(0, 0);
           ctx.lineTo(0, -radius);
+          // tiny side branches
           ctx.moveTo(0, -radius * 0.58);
           ctx.lineTo(-radius * 0.28, -radius * 0.8);
           ctx.moveTo(0, -radius * 0.58);
@@ -355,10 +393,12 @@
         ctx.strokeStyle = 'rgba(241, 245, 249, 0.92)';
         ctx.lineCap = 'round';
 
+        // Body
         ctx.beginPath();
         ctx.ellipse(0, 0, 14, 6.5, -0.08, 0, Math.PI * 2);
         ctx.fill();
 
+        // Neck & Head
         ctx.beginPath();
         ctx.moveTo(9, -3);
         ctx.lineTo(17, -13);
@@ -368,6 +408,7 @@
         ctx.closePath();
         ctx.fill();
 
+        // Antlers
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(16, -13);
@@ -380,6 +421,7 @@
         ctx.lineTo(22, -20);
         ctx.stroke();
 
+        // Glowing red nose on lead reindeer
         if (isLead) {
           ctx.fillStyle = '#ff4d4d';
           ctx.shadowColor = '#ff4d4d';
@@ -390,22 +432,26 @@
           ctx.shadowBlur = 0;
         }
 
+        // Animated galloping legs
         ctx.strokeStyle = 'rgba(241, 245, 249, 0.92)';
         ctx.lineWidth = 2.1;
         const fSwing = Math.sin(gallopPhase) * 7;
         const bSwing = Math.cos(gallopPhase) * 7;
 
+        // Front legs
         ctx.beginPath();
         ctx.moveTo(9, 4);
         ctx.lineTo(14 + fSwing, 15);
         ctx.moveTo(6, 4);
         ctx.lineTo(10 - fSwing * 0.6, 15);
+        // Back legs
         ctx.moveTo(-9, 4);
         ctx.lineTo(-14 - bSwing, 15);
         ctx.moveTo(-6, 4);
         ctx.lineTo(-10 + bSwing * 0.6, 15);
         ctx.stroke();
 
+        // Tiny tail
         ctx.beginPath();
         ctx.moveTo(-13, -2);
         ctx.lineTo(-17, -5);
@@ -419,6 +465,7 @@
         ctx.translate(sx, sy);
         ctx.scale(scale, scale);
 
+        // Soft golden-white celestial glow behind sleigh
         const aura = ctx.createRadialGradient(40, -5, 10, 40, -5, 130);
         aura.addColorStop(0, 'rgba(254, 240, 138, 0.16)');
         aura.addColorStop(1, 'rgba(254, 240, 138, 0)');
@@ -427,6 +474,7 @@
         ctx.arc(40, -5, 130, 0, Math.PI * 2);
         ctx.fill();
 
+        // Sleigh runners (golden)
         ctx.strokeStyle = '#f5d061';
         ctx.lineWidth = 2.6;
         ctx.lineCap = 'round';
@@ -436,6 +484,7 @@
         ctx.quadraticCurveTo(22, 16, 24, 6);
         ctx.stroke();
 
+        // Runner struts
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(-42, 16);
@@ -444,38 +493,47 @@
         ctx.lineTo(-6, 6);
         ctx.stroke();
 
+        // Gift boxes piled in the back of the sleigh
+        // Box 1 (crimson + gold ribbon)
         ctx.fillStyle = '#e11d48';
         ctx.fillRect(-52, -16, 16, 16);
         ctx.fillStyle = '#fef08a';
         ctx.fillRect(-45.5, -16, 3, 16);
         ctx.fillRect(-52, -9.5, 16, 3);
 
+        // Box 2 (gold + red ribbon)
         ctx.fillStyle = '#f59e0b';
         ctx.fillRect(-38, -22, 15, 15);
         ctx.fillStyle = '#be123c';
         ctx.fillRect(-32, -22, 3, 15);
         ctx.fillRect(-38, -16, 15, 3);
 
+        // Box 3 (emerald + gold ribbon)
         ctx.fillStyle = '#10b981';
         ctx.fillRect(-48, -28, 12, 12);
         ctx.fillStyle = '#fef08a';
         ctx.fillRect(-43, -28, 2.5, 12);
 
+        // Santa Claus sitting in sleigh
+        // Red coat body
         ctx.fillStyle = '#dc2626';
         ctx.beginPath();
         ctx.ellipse(-12, -8, 10, 13, 0.1, 0, Math.PI * 2);
         ctx.fill();
 
+        // Santa head
         ctx.fillStyle = '#fde68a';
         ctx.beginPath();
         ctx.arc(-9, -23, 6, 0, Math.PI * 2);
         ctx.fill();
 
+        // White beard
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
         ctx.arc(-6, -20, 5.5, 0, Math.PI);
         ctx.fill();
 
+        // Red Santa hat + white trim & pom-pom
         ctx.fillStyle = '#dc2626';
         ctx.beginPath();
         ctx.moveTo(-15, -26);
@@ -489,6 +547,7 @@
         ctx.arc(-18, -36, 2.6, 0, Math.PI * 2);
         ctx.fill();
 
+        // Sleigh body (ornate deep crimson with gold rim)
         ctx.fillStyle = '#991b1b';
         ctx.strokeStyle = '#f5d061';
         ctx.lineWidth = 2;
@@ -504,6 +563,7 @@
         ctx.fill();
         ctx.stroke();
 
+        // Golden reins connecting sleigh to 3 reindeer
         ctx.strokeStyle = 'rgba(254, 240, 138, 0.72)';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
@@ -513,6 +573,7 @@
         ctx.quadraticCurveTo(165, -12, 198, -8);
         ctx.stroke();
 
+        // 3 galloping reindeer pulling the sleigh
         drawReindeer(68, 2, phase, false);
         drawReindeer(128, -2, phase + 1.1, false);
         drawReindeer(188, -6, phase + 2.2, true);
@@ -561,6 +622,7 @@
       function renderCanvas() {
         ctx.clearRect(0, 0, width, height);
 
+        // Twinkling stars
         for (const st of stars) {
           st.phase += st.speed;
           const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(st.phase));
@@ -570,6 +632,7 @@
           ctx.fill();
         }
 
+        // Santa & Reindeer flying across background
         if (sleigh.waitTimer > 0) {
           sleigh.waitTimer -= 1;
         } else {
@@ -577,6 +640,7 @@
           sleigh.phase += 0.14;
           const curY = sleigh.baseY + Math.sin(sleigh.x * 0.006) * 24;
 
+          // Emit magic stardust behind the sleigh
           if (Math.random() > 0.32) {
             sleighSparkles.push({
               x: sleigh.x - 45 * sleigh.scale + (Math.random() - 0.5) * 14,
@@ -594,10 +658,11 @@
           if (sleigh.x > width + 220) {
             sleigh.x = -260;
             sleigh.baseY = height * (0.14 + Math.random() * 0.16);
-            sleigh.waitTimer = 180;
+            sleigh.waitTimer = 180; // brief pause before next flight pass
           }
         }
 
+        // Sleigh stardust trail
         for (let i = sleighSparkles.length - 1; i >= 0; i--) {
           const sp = sleighSparkles[i];
           sp.x += sp.vx;
@@ -613,6 +678,7 @@
           ctx.fill();
         }
 
+        // Falling snowflakes
         for (const s of snowflakes) {
           s.wobble += 0.018;
           s.rot += s.rotSpeed;
@@ -636,6 +702,7 @@
           }
         }
 
+        // Firework & burst particles
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx;
@@ -667,7 +734,9 @@
       initScene();
       renderCanvas();
 
-      // Web Audio: "Happy New Year" bayram musiqasi
+      // =========================================================
+      // 2. WEB AUDIO SYNTHESIZER ("Happy New Year" Music)
+      // =========================================================
       const NOTE_FREQ = {
         C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
         C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, 'F#4': 369.99, G4: 392.00, A4: 440.00, B4: 493.88,
@@ -789,6 +858,9 @@
         scheduleNote();
       }
 
+      // =========================================================
+      // 3. VIDEO SCENE TIMELINE
+      // =========================================================
       const SCENE_WINDOWS = [
         { id: 0, start: 0, end: 6.5 },
         { id: 1, start: 6.5, end: 13.5 },
@@ -855,11 +927,12 @@
         timelineRaf = requestAnimationFrame(tick);
       }
 
+      // Click the big pure-white floating snowflake to enter Page 2
       const coverScreen = document.getElementById('coverScreen');
       const videoStage = document.getElementById('videoStage');
       const snowflakeBtn = document.getElementById('snowflakeBtn');
 
-      snowflakeBtn.addEventListener('click', () => {
+      function openGreeting() {
         spawnSnowBurst(width / 2, height / 2);
         coverScreen.style.opacity = '0';
         coverScreen.style.transform = 'scale(1.18)';
@@ -870,8 +943,12 @@
           videoStage.classList.remove('opacity-0', 'pointer-events-none');
           startGreetingVideo();
         }, 550);
-      });
+      }
 
+      snowflakeBtn.addEventListener('click', openGreeting);
+      document.getElementById('tapHint').addEventListener('click', openGreeting);
+
+      // Subtle snowflake replay on finale
       document.getElementById('replayFlake').addEventListener('click', () => {
         spawnSnowBurst(width / 2, height * 0.65);
         startGreetingVideo();
